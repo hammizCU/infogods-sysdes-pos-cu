@@ -286,6 +286,38 @@
               <path d="M5 19l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" />
             </svg>
           );
+        case "truck":
+          return (
+            <svg {...props}>
+              <rect x="1" y="3" width="15" height="13" rx="1" />
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+          );
+        case "clipboard":
+          return (
+            <svg {...props}>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+              <line x1="9" y1="16" x2="13" y2="16" />
+            </svg>
+          );
+        case "copy":
+          return (
+            <svg {...props}>
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          );
+        case "checkSquare":
+          return (
+            <svg {...props}>
+              <polyline points="9 11 12 14 22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          );
         default:
           return null;
       }
@@ -665,9 +697,91 @@
       "โซนโต๊ะทานในร้าน โต๊ะ 16",
     ];
 
+    const ITEM_VOID_REASONS = [
+      "ของหมดกะทันหัน",
+      "ลูกค้าเปลี่ยนใจเฉพาะจานนี้",
+      "ทำช้า / รอนานเกินไป",
+      "รับออเดอร์ผิดเฉพาะรายการ",
+      "อื่นๆ (ระบุเหตุผล)",
+    ];
+
     const TODAY_DATE = "2026-12-09";
 
     const INITIAL_ORDERS = [
+      // 3 ออเดอร์กำลังเปิดโต๊ะ / รอเสิร์ฟ สำหรับหน้า "ติดตามออเดอร์ & เช็กเสิร์ฟ"
+      {
+        OrderId: "ORD-20261209-101",
+        OrderDate: "2026-12-09 22:58",
+        DateStr: "2026-12-09",
+        Weekday: 3,
+        OrderType: "ทานที่ร้าน",
+        ZoneOrTable: "โซนโต๊ะทานในร้าน โต๊ะ 01",
+        MemberId: null,
+        MemberName: "ลูกค้าทั่วไป (Standard)",
+        MemberTier: "Standard",
+        isServingActive: true,
+        OrderItems: [
+          { ProductId: "SEA-001", ProductName: "กุ้งเผา", Quantity: 1, UnitPrice: 380, Note: "สุกปกติ, แยกน้ำจิ้ม", isServed: true, isTakeaway: false },
+          { ProductId: "SEA-003", ProductName: "ปลากะพงทอดน้ำปลา", Quantity: 1, UnitPrice: 320, Note: "แยกน้ำจิ้ม", isServed: false, isTakeaway: false },
+          { ProductId: "LND-002", ProductName: "ข้าวผัดหมู", Quantity: 2, UnitPrice: 70, Note: "ไม่ใส่ผักชี", isServed: false, isTakeaway: false },
+          { ProductId: "DRK-001", ProductName: "ชาไทยเย็น", Quantity: 2, UnitPrice: 35, Note: "", isServed: true, isTakeaway: true },
+        ],
+        Subtotal: 910,
+        DiscountAmount: 0,
+        TotalAmount: 910,
+        PointsEarned: Math.floor(910 / 25),
+        PaymentMethod: "เงินสด",
+        VoidReason: null,
+        ItemAdjustments: [],
+      },
+      {
+        OrderId: "ORD-20261209-102",
+        OrderDate: "2026-12-09 23:02",
+        DateStr: "2026-12-09",
+        Weekday: 3,
+        OrderType: "ทานที่ร้าน",
+        ZoneOrTable: "โซนโต๊ะทานในร้าน โต๊ะ 03",
+        MemberId: "MEM-GOLD-01",
+        MemberName: "คุณวิภาวี ใจดี",
+        MemberTier: "Gold",
+        isServingActive: true,
+        OrderItems: [
+          { ProductId: "SEA-006", ProductName: "ต้มยำทะเลรวม", Quantity: 1, UnitPrice: 240, Note: "เผ็ดปกติ", isServed: false },
+          { ProductId: "LND-001", ProductName: "ผัดกะเพราหมูกรอบ", Quantity: 2, UnitPrice: 85, Note: "เผ็ดมาก", isServed: false },
+          { ProductId: "DRK-002", ProductName: "น้ำมะนาวโซดา", Quantity: 2, UnitPrice: 40, Note: "", isServed: false },
+        ],
+        Subtotal: 490,
+        DiscountAmount: 49,
+        TotalAmount: 441,
+        PointsEarned: Math.floor(441 / 25),
+        PaymentMethod: "QR PromptPay",
+        VoidReason: null,
+        ItemAdjustments: [],
+      },
+      {
+        OrderId: "ORD-20261209-103",
+        OrderDate: "2026-12-09 23:06",
+        DateStr: "2026-12-09",
+        Weekday: 3,
+        OrderType: "กลับบ้าน",
+        ZoneOrTable: "รับกลับบ้าน",
+        MemberId: "MEM-SLV-042",
+        MemberName: "คุณธนพล รักทะเล",
+        MemberTier: "Silver",
+        isServingActive: true,
+        OrderItems: [
+          { ProductId: "SEA-004", ProductName: "หมึกไข่นึ่งมะนาว", Quantity: 1, UnitPrice: 260, Note: "เผ็ดน้อย, แยกน้ำจิ้ม", isServed: true, isTakeaway: true },
+          { ProductId: "LND-004", ProductName: "ไก่ทอดเกลือ", Quantity: 1, UnitPrice: 120, Note: "สุกมาก (เนื้อแน่น)", isServed: false, isTakeaway: true },
+          { ProductId: "TOP-003", ProductName: "ข้าวสวย", Quantity: 2, UnitPrice: 15, Note: "", isServed: false, isTakeaway: true },
+        ],
+        Subtotal: 410,
+        DiscountAmount: 21,
+        TotalAmount: 389,
+        PointsEarned: Math.floor(389 / 25),
+        PaymentMethod: "เงินสด",
+        VoidReason: null,
+        ItemAdjustments: [],
+      },
       {
         OrderId: "ORD-20261209-028",
         OrderDate: "2026-12-09 19:42",
@@ -858,6 +972,7 @@
     const QUICK_CHAT_QUESTIONS = [
       "สรุปยอดขายวันนี้",
       "วัตถุดิบอะไรใกล้หมดบ้าง",
+      "สรุปรายการสั่งซื้อส่งคนขับรถ",
       "คาดการณ์วัตถุดิบที่ต้องเตรียมช่วงเที่ยงพรุ่งนี้",
       "วิธีตั้งค่าส่วนลดสมาชิก/ยกเลิกบิล",
     ];
@@ -1006,7 +1121,7 @@
       // Pre-loaded cart with 1 seafood + 1 land dish so staff sees category clarity & +/- immediately (NO AI box on POS!)
       const [cart, setCart] = useState([
         {
-          cartKey: "SEA-001|สุกปกติ,แยกน้ำจิ้ม",
+          cartKey: "SEA-001|สุกปกติ,แยกน้ำจิ้ม|dinein",
           ProductId: "SEA-001",
           ProductName: "กุ้งเผา",
           Category: "อาหารทะเล",
@@ -1014,9 +1129,10 @@
           Quantity: 1,
           Note: "สุกปกติ, แยกน้ำจิ้ม",
           Emoji: "🦐",
+          isTakeaway: false,
         },
         {
-          cartKey: "LND-001|เผ็ดปกติ,เพิ่มไข่ดาวไม่สุก",
+          cartKey: "LND-001|เผ็ดปกติ,เพิ่มไข่ดาวไม่สุก|dinein",
           ProductId: "LND-001",
           ProductName: "ผัดกะเพราหมูกรอบ",
           Category: "อาหารบนดิน",
@@ -1024,8 +1140,13 @@
           Quantity: 1,
           Note: "เผ็ดปกติ, เพิ่มไข่ดาวไม่สุก",
           Emoji: "🍛",
+          isTakeaway: false,
         },
       ]);
+
+      // Feature 4: Append items into an existing open bill & per-item takeaway flag
+      const [targetOpenOrderId, setTargetOpenOrderId] = useState("");
+      const [customIsTakeaway, setCustomIsTakeaway] = useState(false);
 
       // Modals state
       const [customizingProduct, setCustomizingProduct] = useState(null);
@@ -1042,11 +1163,36 @@
 
       const [receiptOrder, setReceiptOrder] = useState(null);
 
-      // ================= PAGE 2: INVENTORY STATE =================
+      // ================= PAGE 2: INVENTORY & DRIVER RESTOCK SUMMARY STATE =================
       const [invFilter, setInvFilter] = useState("ทั้งหมด");
       const [invSearch, setInvSearch] = useState("");
       const [restockTarget, setRestockTarget] = useState(null);
       const [restockAmount, setRestockAmount] = useState(10);
+
+      const getInitialDriverMap = (prodList) => {
+        const map = {};
+        prodList.forEach((p) => {
+          if (p.StockQty <= p.MinStockThreshold) {
+            map[p.ProductId] = Math.max(5, p.MinStockThreshold * 2 - p.StockQty);
+          }
+        });
+        return map;
+      };
+      const [driverOrderMap, setDriverOrderMap] = useState(() =>
+        getInitialDriverMap(INITIAL_PRODUCTS)
+      );
+      const [showDriverModal, setShowDriverModal] = useState(false);
+      const [driverModalView, setDriverModalView] = useState("edit"); // 'edit' | 'print'
+      const [driverAddProductId, setDriverAddProductId] = useState("SEA-001");
+      const [driverAddQty, setDriverAddQty] = useState(10);
+
+      // ================= PAGE 4: SERVING CHECKLIST & ITEM VOID STATE =================
+      const [servingFilter, setServingFilter] = useState("active"); // 'active' | 'all_today'
+      const [itemAdjustTarget, setItemAdjustTarget] = useState(null); // { orderId, itemIdx }
+      const [itemAdjustMode, setItemAdjustMode] = useState("reduce"); // 'reduce' | 'void'
+      const [itemReduceCount, setItemReduceCount] = useState(1);
+      const [itemAdjustReason, setItemAdjustReason] = useState("");
+      const [itemAdjustOtherText, setItemAdjustOtherText] = useState("");
 
       // ================= PAGE 3: DASHBOARD & AI CHATBOT STATE =================
       const [datePreset, setDatePreset] = useState("all");
@@ -1154,7 +1300,7 @@
         setPaymentMethod("เงินสด");
         setCart([
           {
-            cartKey: "SEA-001|สุกปกติ,แยกน้ำจิ้ม",
+            cartKey: "SEA-001|สุกปกติ,แยกน้ำจิ้ม|dinein",
             ProductId: "SEA-001",
             ProductName: "กุ้งเผา",
             Category: "อาหารทะเล",
@@ -1162,9 +1308,10 @@
             Quantity: 1,
             Note: "สุกปกติ, แยกน้ำจิ้ม",
             Emoji: "🦐",
+            isTakeaway: false,
           },
           {
-            cartKey: "LND-001|เผ็ดปกติ,เพิ่มไข่ดาวไม่สุก",
+            cartKey: "LND-001|เผ็ดปกติ,เพิ่มไข่ดาวไม่สุก|dinein",
             ProductId: "LND-001",
             ProductName: "ผัดกะเพราหมูกรอบ",
             Category: "อาหารบนดิน",
@@ -1172,8 +1319,13 @@
             Quantity: 1,
             Note: "เผ็ดปกติ, เพิ่มไข่ดาวไม่สุก",
             Emoji: "🍛",
+            isTakeaway: false,
           },
         ]);
+        setTargetOpenOrderId("");
+        setCustomIsTakeaway(false);
+        setDriverOrderMap(getInitialDriverMap(INITIAL_PRODUCTS));
+        setServingFilter("active");
         setChatMessages(INITIAL_CHAT_MESSAGES);
         showToast("รีเซ็ตข้อมูลเดโม่ทั้งหมดเรียบร้อยแล้ว", "info");
       };
@@ -1195,12 +1347,13 @@
           setCustomQuickNotes([]);
           setCustomFreeNote("");
           setCustomQty(1);
+          setCustomIsTakeaway(orderType === "กลับบ้าน");
         } else {
-          addItemToCart(product, 1, "", 0);
+          addItemToCart(product, 1, "", 0, orderType === "กลับบ้าน");
         }
       };
 
-      const addItemToCart = (product, qty, noteText, extraPrice = 0) => {
+      const addItemToCart = (product, qty, noteText, extraPrice = 0, isTakeawayFlag = false) => {
         const remaining = product.StockQty - getQtyInCartForProduct(product.ProductId);
         if (qty > remaining) {
           showToast(
@@ -1211,7 +1364,8 @@
         }
         const unitPrice = product.Price + extraPrice;
         const cleanNote = noteText.trim();
-        const cartKey = `${product.ProductId}|${cleanNote}`;
+        const takeawayBool = Boolean(isTakeawayFlag);
+        const cartKey = `${product.ProductId}|${cleanNote}|${takeawayBool ? "takeaway" : "dinein"}`;
 
         setCart((prev) => {
           const existing = prev.find((item) => item.cartKey === cartKey);
@@ -1231,6 +1385,7 @@
               Quantity: qty,
               Note: cleanNote,
               Emoji: product.Emoji,
+              isTakeaway: takeawayBool,
             },
           ];
         });
@@ -1248,8 +1403,34 @@
           customFreeNote.trim(),
         ].filter(Boolean);
 
-        addItemToCart(customizingProduct, customQty, noteParts.join(", "), extraPrice);
+        addItemToCart(
+          customizingProduct,
+          customQty,
+          noteParts.join(", "),
+          extraPrice,
+          customIsTakeaway
+        );
         setCustomizingProduct(null);
+      };
+
+      const handleToggleCartItemTakeaway = (cartKey) => {
+        setCart((prev) => {
+          const target = prev.find((i) => i.cartKey === cartKey);
+          if (!target) return prev;
+          const nextTakeaway = !target.isTakeaway;
+          const nextKey = `${target.ProductId}|${target.Note}|${nextTakeaway ? "takeaway" : "dinein"}`;
+          const duplicate = prev.find((i) => i.cartKey === nextKey && i.cartKey !== cartKey);
+          if (duplicate) {
+            return prev
+              .filter((i) => i.cartKey !== cartKey)
+              .map((i) =>
+                i.cartKey === nextKey ? { ...i, Quantity: i.Quantity + target.Quantity } : i
+              );
+          }
+          return prev.map((i) =>
+            i.cartKey === cartKey ? { ...i, cartKey: nextKey, isTakeaway: nextTakeaway } : i
+          );
+        });
       };
 
       const updateCartQty = (cartKey, delta) => {
@@ -1363,6 +1544,70 @@
 
       const handleCheckout = () => {
         if (cart.length === 0) return;
+
+        // Deduct StockQty first
+        setProducts((prev) =>
+          prev.map((prod) => {
+            const soldQty = cart
+              .filter((c) => c.ProductId === prod.ProductId)
+              .reduce((sum, c) => sum + c.Quantity, 0);
+            if (soldQty > 0) {
+              return { ...prod, StockQty: Math.max(0, prod.StockQty - soldQty) };
+            }
+            return prod;
+          })
+        );
+
+        // Feature 4: Combine new items directly into an existing open bill
+        if (targetOpenOrderId) {
+          const existingOrder = orders.find((o) => o.OrderId === targetOpenOrderId);
+          if (existingOrder) {
+            const appendedItems = cart.map((c) => ({
+              ProductId: c.ProductId,
+              ProductName: c.ProductName,
+              Quantity: c.Quantity,
+              UnitPrice: c.UnitPrice,
+              Note: c.Note,
+              isServed: false,
+              isTakeaway: Boolean(c.isTakeaway),
+            }));
+            const mergedItems = [...existingOrder.OrderItems, ...appendedItems];
+            const newSubtotal = mergedItems.reduce(
+              (sum, it) => sum + it.UnitPrice * it.Quantity,
+              0
+            );
+            const memberRate =
+              existingOrder.MemberTier === "Gold"
+                ? 0.1
+                : existingOrder.MemberTier === "Silver"
+                ? 0.05
+                : 0;
+            const newDiscount = Math.round(newSubtotal * memberRate);
+            const newTotal = Math.max(0, newSubtotal - newDiscount);
+            const newPoints = Math.floor(newTotal / 25);
+
+            const updatedOrder = {
+              ...existingOrder,
+              OrderItems: mergedItems,
+              Subtotal: newSubtotal,
+              DiscountAmount: newDiscount,
+              TotalAmount: newTotal,
+              PointsEarned: newPoints,
+              NewPointsTotal: selectedMember.PointsBalance + Math.max(0, newPoints - (existingOrder.PointsEarned || 0)),
+              isServingActive: true,
+              IsCombinedAppended: true,
+              AddedItemsCount: appendedItems.reduce((s, it) => s + it.Quantity, 0),
+            };
+
+            setOrders((prev) =>
+              prev.map((o) => (o.OrderId === existingOrder.OrderId ? updatedOrder : o))
+            );
+            setTargetOpenOrderId("");
+            setReceiptOrder(updatedOrder);
+            return;
+          }
+        }
+
         const nextSeq = String(orders.length + 22).padStart(3, "0");
         const nowStr = new Date().toLocaleTimeString("th-TH", {
           hour: "2-digit",
@@ -1392,7 +1637,11 @@
             Quantity: c.Quantity,
             UnitPrice: c.UnitPrice,
             Note: c.Note,
+            isServed: false,
+            isTakeaway: Boolean(c.isTakeaway),
           })),
+          isServingActive: true,
+          ItemAdjustments: [],
           Subtotal: subtotal,
           DiscountAmount: discountAmount,
           TotalAmount: totalAmount,
@@ -1400,19 +1649,6 @@
           PaymentMethod: paymentMethod,
           VoidReason: null,
         };
-
-        // Deduct StockQty
-        setProducts((prev) =>
-          prev.map((prod) => {
-            const soldQty = cart
-              .filter((c) => c.ProductId === prod.ProductId)
-              .reduce((sum, c) => sum + c.Quantity, 0);
-            if (soldQty > 0) {
-              return { ...prod, StockQty: Math.max(0, prod.StockQty - soldQty) };
-            }
-            return prod;
-          })
-        );
 
         setSelectedMember((prev) => ({
           ...prev,
@@ -1463,6 +1699,245 @@
           "success"
         );
         setRestockTarget(null);
+      };
+
+      // =========================================================================
+      // FEATURE 1: DRIVER RESTOCK PURCHASING SUMMARY HELPERS
+      // =========================================================================
+      const driverSummaryItems = useMemo(() => {
+        return products
+          .filter((p) => Number(driverOrderMap[p.ProductId]) > 0)
+          .map((p) => ({
+            ...p,
+            OrderQty: Number(driverOrderMap[p.ProductId]),
+            IsAutoLow: p.StockQty <= p.MinStockThreshold,
+          }));
+      }, [products, driverOrderMap]);
+
+      const handleSyncLowStockToDriver = () => {
+        setDriverOrderMap((prev) => {
+          const next = { ...prev };
+          products.forEach((p) => {
+            if (p.StockQty <= p.MinStockThreshold && !next[p.ProductId]) {
+              next[p.ProductId] = Math.max(5, p.MinStockThreshold * 2 - p.StockQty);
+            }
+          });
+          return next;
+        });
+        showToast("ดึงรายการใกล้หมดล่าสุดเข้าใบสั่งซื้อแล้ว", "success");
+      };
+
+      const handleUpdateDriverItemQty = (productId, newQty) => {
+        const val = Math.max(0, Number(newQty) || 0);
+        setDriverOrderMap((prev) => {
+          const next = { ...prev };
+          if (val === 0) {
+            delete next[productId];
+          } else {
+            next[productId] = val;
+          }
+          return next;
+        });
+      };
+
+      const handleAddExtraDriverItem = () => {
+        if (!driverAddProductId || Number(driverAddQty) <= 0) return;
+        setDriverOrderMap((prev) => ({
+          ...prev,
+          [driverAddProductId]: (Number(prev[driverAddProductId]) || 0) + Number(driverAddQty),
+        }));
+        const prod = products.find((p) => p.ProductId === driverAddProductId);
+        showToast(`เพิ่ม "${prod?.ProductName}" จำนวน ${driverAddQty} ${prod?.Unit || ""} เข้าใบสรุปแล้ว`, "success");
+      };
+
+      const buildDriverSummaryText = () => {
+        const header = `📋 ใบสรุปรายการสั่งซื้อ/เติมของ — ปรุงสด by วนิดาฟาร์ม\nวันที่: ${TODAY_DATE} | สำหรับคนขับรถ\n----------------------------------------`;
+        if (driverSummaryItems.length === 0) {
+          return `${header}\nไม่มีรายการที่ต้องสั่งซื้อเพิ่มเติมในขณะนี้`;
+        }
+        const lines = driverSummaryItems.map(
+          (item, idx) =>
+            `${idx + 1}. ${item.ProductName} (${item.ProductId}) -> เติม ${item.OrderQty} ${item.Unit} [คงเหลือในร้าน ${item.StockQty} ${item.Unit}]`
+        );
+        return `${header}\n${lines.join("\n")}\n----------------------------------------\nรวมทั้งหมด ${driverSummaryItems.length} รายการ`;
+      };
+
+      const handleCopyDriverSummary = () => {
+        const txt = buildDriverSummaryText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        showToast("คัดลอกข้อความใบสรุปส่งคนขับรถเรียบร้อยแล้ว!", "success");
+      };
+
+      // =========================================================================
+      // FEATURE 2 & 3: SERVING CHECKLIST & ITEM VOID / REDUCE HELPERS
+      // =========================================================================
+      const activeServingOrders = useMemo(() => {
+        return orders.filter((o) => {
+          if (o.VoidReason) return false;
+          if (servingFilter === "active") {
+            const hasUnserved = o.OrderItems.some((it) => it.Quantity > 0 && !it.isServed);
+            return o.isServingActive || hasUnserved;
+          }
+          return o.DateStr === TODAY_DATE;
+        });
+      }, [orders, servingFilter]);
+
+      const unservedOrdersBadgeCount = useMemo(() => {
+        return orders.filter(
+          (o) =>
+            !o.VoidReason &&
+            o.OrderItems.some((it) => it.Quantity > 0 && !it.isServed)
+        ).length;
+      }, [orders]);
+
+      const handleToggleItemServed = (orderId, itemIdx) => {
+        setOrders((prev) =>
+          prev.map((ord) => {
+            if (ord.OrderId !== orderId) return ord;
+            const updatedItems = ord.OrderItems.map((it, idx) =>
+              idx === itemIdx ? { ...it, isServed: !it.isServed } : it
+            );
+            return { ...ord, OrderItems: updatedItems };
+          })
+        );
+      };
+
+      const handleToggleOrderItemTakeaway = (orderId, itemIdx) => {
+        setOrders((prev) =>
+          prev.map((ord) => {
+            if (ord.OrderId !== orderId) return ord;
+            const updatedItems = ord.OrderItems.map((it, idx) =>
+              idx === itemIdx ? { ...it, isTakeaway: !it.isTakeaway } : it
+            );
+            return { ...ord, OrderItems: updatedItems };
+          })
+        );
+      };
+
+      const handleAddToExistingBillFromTracking = (ord) => {
+        setTargetOpenOrderId(ord.OrderId);
+        setCart([]);
+        const matchedMem = MEMBERS_DB.find((m) => m.MemberTier === ord.MemberTier) || MEMBERS_DB[2];
+        setSelectedMember(matchedMem);
+        setMemberQuery(matchedMem.Phone);
+        setActivePage("pos");
+        showToast(
+          `เลือกเมนูเพิ่มเข้าบิล ${ord.OrderId} (${ord.ZoneOrTable}) ได้ทันที`,
+          "info"
+        );
+      };
+
+      const handleMarkAllServed = (orderId) => {
+        setOrders((prev) =>
+          prev.map((ord) => {
+            if (ord.OrderId !== orderId) return ord;
+            return {
+              ...ord,
+              OrderItems: ord.OrderItems.map((it) =>
+                it.Quantity > 0 ? { ...it, isServed: true } : it
+              ),
+            };
+          })
+        );
+        showToast(`อัปเดตบิล ${orderId} เสิร์ฟครบทุกรายการแล้ว`, "success");
+      };
+
+      const handleOpenItemAdjust = (orderId, itemIdx, item) => {
+        setItemAdjustTarget({ orderId, itemIdx });
+        setItemAdjustMode(item.Quantity > 1 ? "reduce" : "void");
+        setItemReduceCount(1);
+        setItemAdjustReason("");
+        setItemAdjustOtherText("");
+      };
+
+      const handleConfirmItemAdjust = () => {
+        if (!itemAdjustTarget) return;
+        const finalReason =
+          itemAdjustReason === "อื่นๆ (ระบุเหตุผล)"
+            ? itemAdjustOtherText.trim()
+            : itemAdjustReason;
+        if (!finalReason) return;
+
+        const nowTime = new Date().toLocaleTimeString("th-TH", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        setOrders((prev) =>
+          prev.map((ord) => {
+            if (ord.OrderId !== itemAdjustTarget.orderId) return ord;
+            const targetItem = ord.OrderItems[itemAdjustTarget.itemIdx];
+            if (!targetItem || targetItem.Quantity <= 0) return ord;
+
+            const removeQty =
+              itemAdjustMode === "void"
+                ? targetItem.Quantity
+                : Math.min(targetItem.Quantity, Math.max(1, Number(itemReduceCount) || 1));
+            const nextQty = Math.max(0, targetItem.Quantity - removeQty);
+
+            const updatedItems = ord.OrderItems.map((it, idx) => {
+              if (idx !== itemAdjustTarget.itemIdx) return it;
+              return {
+                ...it,
+                Quantity: nextQty,
+                VoidedQty: (it.VoidedQty || 0) + removeQty,
+                ItemVoidReason: finalReason,
+                isServed: nextQty === 0 ? false : it.isServed,
+              };
+            });
+
+            const newSubtotal = updatedItems.reduce(
+              (sum, it) => sum + it.UnitPrice * it.Quantity,
+              0
+            );
+            const memberRate =
+              ord.MemberTier === "Gold" ? 0.1 : ord.MemberTier === "Silver" ? 0.05 : 0;
+            const newDiscount = Math.round(newSubtotal * memberRate);
+            const newTotal = Math.max(0, newSubtotal - newDiscount);
+            const newPoints = Math.floor(newTotal / 25);
+
+            const adjustmentEntry = {
+              ProductName: targetItem.ProductName,
+              ActionLabel: nextQty === 0 ? "ยกเลิกรายการ" : `ลดจำนวน -${removeQty}`,
+              RemovedQty: removeQty,
+              RemainingQty: nextQty,
+              Reason: finalReason,
+              Time: nowTime,
+            };
+
+            return {
+              ...ord,
+              OrderItems: updatedItems,
+              Subtotal: newSubtotal,
+              DiscountAmount: newDiscount,
+              TotalAmount: newTotal,
+              PointsEarned: newPoints,
+              ItemAdjustments: [...(ord.ItemAdjustments || []), adjustmentEntry],
+            };
+          })
+        );
+
+        showToast(`บันทึกการปรับแก้รายการในบิล ${itemAdjustTarget.orderId} แล้ว`, "info");
+        setItemAdjustTarget(null);
+      };
+
+      const handleVoidWholeBillFromTracking = (orderId) => {
+        setOrders((prev) =>
+          prev.map((ord) =>
+            ord.OrderId === orderId
+              ? {
+                  ...ord,
+                  VoidReason: "ยกเลิกทั้งบิลจากหน้าติดตามออเดอร์",
+                  TotalAmount: 0,
+                  PointsEarned: 0,
+                  isServingActive: false,
+                }
+              : ord
+          )
+        );
+        showToast(`ยกเลิกทั้งบิล ${orderId} แล้ว`, "info");
       };
 
       // =========================================================================
@@ -1517,6 +1992,26 @@
                     : "🟢 ปกติ";
               return `• ${p.ProductName} (${p.ProductId}): คงเหลือ ${p.StockQty} ${p.Unit} (เกณฑ์ขั้นต่ำ ${p.MinStockThreshold} ${p.Unit}) — สถานะ: ${status}`;
             }),
+          ].join("\n");
+        }
+
+        // 0.5 Driver Restock Purchasing Summary via AI Chatbot
+        if (
+          q.includes("คนขับรถ") ||
+          q.includes("ใบสรุป") ||
+          q.includes("สั่งซื้อ") ||
+          q.includes("เติมของ")
+        ) {
+          if (driverSummaryItems.length === 0) {
+            return "✅ ขณะนี้ไม่มีรายการที่ต้องสั่งซื้อเพิ่มเติมในใบสรุปส่งคนขับรถครับ";
+          }
+          return [
+            `🚚 ใบสรุปรายการสั่งซื้อ/เติมของสำหรับคนขับรถ (${driverSummaryItems.length} รายการ):`,
+            ...driverSummaryItems.map(
+              (item, idx) =>
+                `${idx + 1}. ${item.ProductName} (${item.ProductId}): ต้องเติม ${item.OrderQty} ${item.Unit} (คงเหลือปัจจุบัน ${item.StockQty} ${item.Unit})`
+            ),
+            "💡 สามารถกดปุ่ม \"เปิดใบสรุปสั่งซื้อส่งคนขับรถ\" ในหน้าคลังสินค้า เพื่อปรับจำนวน คัดลอกส่งแชต หรือพิมพ์ใบสรุปได้ทันทีครับ",
           ].join("\n");
         }
 
@@ -1676,55 +2171,77 @@
         <div className="min-h-screen flex flex-col bg-[#FAF6F6] text-slate-900">
           {/* TOP NAVIGATION BAR (Clean Single-Row Desktop Layout) */}
           <header className="sticky top-0 z-30 bg-white border-b-2 border-red-200 shadow-sm">
-            <div className="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
+            <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
               {/* Brand */}
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-red-700 text-white flex items-center justify-center shadow-sm shrink-0">
-                  <Icon name="fish" className="w-6 h-6" />
+              <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                  <Icon name="fish" className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">
                       ปรุงสด by วนิดาฟาร์ม
                     </h1>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-red-900 border border-red-300 whitespace-nowrap">
+                    <span className="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-red-900 border border-red-300 whitespace-nowrap">
                       ร้านอาหารทะเลปรุงสดใหม่
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-0.5 truncate">
-                    Smart POS • โซนโต๊ะทานในร้าน / สั่งกลับบ้าน / เดลิเวอรี
+                  <p className="text-xs text-slate-600 font-semibold mt-0.5 whitespace-nowrap">
+                    Smart POS • ทานที่ร้าน / กลับบ้าน / เดลิเวอรี
                   </p>
                 </div>
               </div>
 
-              {/* 3 Main Navigation Tabs + Reset Demo */}
-              <div className="flex items-center gap-2 w-full xl:w-auto">
-                <nav className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200 flex-1 xl:flex-initial overflow-x-auto">
+              {/* 4 Main Navigation Tabs + Reset Demo */}
+              <div className="flex items-center gap-1.5 w-full xl:w-auto min-w-0">
+                <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200 flex-1 xl:flex-initial overflow-x-auto">
                   <button
                     type="button"
                     onClick={() => setActivePage("pos")}
-                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all whitespace-nowrap ${activePage === "pos"
+                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${activePage === "pos"
                         ? "bg-red-700 text-white shadow-md"
                         : "text-slate-700 hover:bg-white hover:text-slate-900"
                       }`}
                   >
-                    <Icon name="pos" className="w-5 h-5" />
+                    <Icon name="pos" className="w-4 h-4 shrink-0" />
                     <span>ขายหน้าร้าน (POS)</span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setActivePage("inventory")}
-                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all whitespace-nowrap ${activePage === "inventory"
+                    onClick={() => setActivePage("serving")}
+                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${activePage === "serving"
                         ? "bg-red-700 text-white shadow-md"
                         : "text-slate-700 hover:bg-white hover:text-slate-900"
                       }`}
                   >
-                    <Icon name="inventory" className="w-5 h-5" />
+                    <Icon name="checkSquare" className="w-4 h-4 shrink-0" />
+                    <span>ติดตามออเดอร์ &amp; เช็กเสิร์ฟ</span>
+                    {unservedOrdersBadgeCount > 0 && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-xs font-extrabold ${activePage === "serving"
+                            ? "bg-amber-400 text-slate-950"
+                            : "bg-red-600 text-white"
+                          }`}
+                      >
+                        {unservedOrdersBadgeCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActivePage("inventory")}
+                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${activePage === "inventory"
+                        ? "bg-red-700 text-white shadow-md"
+                        : "text-slate-700 hover:bg-white hover:text-slate-900"
+                      }`}
+                  >
+                    <Icon name="inventory" className="w-4 h-4 shrink-0" />
                     <span>คลังสินค้าและวัตถุดิบ</span>
                     {lowStockItems.length > 0 && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${activePage === "inventory"
+                        className={`px-1.5 py-0.5 rounded-full text-xs font-extrabold ${activePage === "inventory"
                             ? "bg-amber-400 text-slate-950"
                             : "bg-orange-600 text-white"
                           }`}
@@ -1737,12 +2254,12 @@
                   <button
                     type="button"
                     onClick={() => setActivePage("dashboard")}
-                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all whitespace-nowrap ${activePage === "dashboard"
+                    className={`flex-1 xl:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${activePage === "dashboard"
                         ? "bg-red-700 text-white shadow-md"
                         : "text-slate-700 hover:bg-white hover:text-slate-900"
                       }`}
                   >
-                    <Icon name="dashboard" className="w-5 h-5" />
+                    <Icon name="dashboard" className="w-4 h-4 shrink-0" />
                     <span>แดชบอร์ด &amp; ผู้ช่วย AI</span>
                   </button>
                 </nav>
@@ -1751,7 +2268,7 @@
                   type="button"
                   onClick={handleResetDemo}
                   title="รีเซ็ตข้อมูลเดโม่ทั้งหมด"
-                  className="px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm flex items-center gap-1.5 shrink-0"
+                  className="px-2.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm flex items-center gap-1 shrink-0 whitespace-nowrap"
                 >
                   <Icon name="refresh" className="w-4 h-4" />
                   <span className="hidden sm:inline">รีเซ็ตเดโม่</span>
@@ -2019,15 +2536,57 @@
                       </h2>
 
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold border ${orderType === "ทานที่ร้าน"
+                        className={`px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold border ${
+                          targetOpenOrderId
+                            ? "bg-sky-100 text-sky-950 border-sky-400"
+                            : orderType === "ทานที่ร้าน"
                             ? "bg-red-100 text-red-900 border-red-400"
                             : orderType === "กลับบ้าน"
-                              ? "bg-sky-100 text-sky-900 border-sky-400"
-                              : "bg-orange-100 text-orange-900 border-orange-400"
-                          }`}
+                            ? "bg-sky-100 text-sky-900 border-sky-400"
+                            : "bg-orange-100 text-orange-900 border-orange-400"
+                        }`}
                       >
-                        {orderType === "ทานที่ร้าน" ? selectedZone : orderType}
+                        {targetOpenOrderId
+                          ? `แอดเพิ่มบิล ${targetOpenOrderId}`
+                          : orderType === "ทานที่ร้าน"
+                          ? selectedZone
+                          : orderType}
                       </span>
+                    </div>
+
+                    {/* Feature 4: Combine into Existing Bill Selector */}
+                    <div className="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border-2 border-slate-300">
+                      <label
+                        htmlFor="combine-bill-select"
+                        className="text-xs font-extrabold text-slate-700 whitespace-nowrap"
+                      >
+                        บิลที่รับรายการ:
+                      </label>
+                      <select
+                        id="combine-bill-select"
+                        aria-label="เลือกบิลเดิมเพื่อรวมรายการ"
+                        value={targetOpenOrderId}
+                        onChange={(e) => setTargetOpenOrderId(e.target.value)}
+                        className="flex-1 min-w-0 text-xs sm:text-sm font-extrabold text-slate-900 bg-transparent focus:outline-none"
+                      >
+                        <option value="">+ เปิดบิลใหม่ตามปกติ</option>
+                        {orders
+                          .filter((o) => !o.VoidReason && o.isServingActive)
+                          .map((o) => (
+                            <option key={o.OrderId} value={o.OrderId}>
+                              เพิ่มต่อบิลเดิม: {o.OrderId} ({o.ZoneOrTable})
+                            </option>
+                          ))}
+                      </select>
+                      {targetOpenOrderId && (
+                        <button
+                          type="button"
+                          onClick={() => setTargetOpenOrderId("")}
+                          className="text-xs font-extrabold text-red-700 hover:underline shrink-0"
+                        >
+                          เปิดบิลใหม่
+                        </button>
+                      )}
                     </div>
 
                     {/* Order Type & Zone/Table */}
@@ -2180,7 +2739,7 @@
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5 mb-0.5">
+                                <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                                   <span
                                     className={`px-2 py-0.5 rounded text-xs font-extrabold ${isSeafood
                                         ? "bg-red-700 text-white"
@@ -2191,6 +2750,15 @@
                                   >
                                     {item.Category}
                                   </span>
+                                  {item.isTakeaway ? (
+                                    <span className="px-2 py-0.5 rounded bg-sky-600 text-white text-xs font-extrabold">
+                                      🥡 กลับบ้าน
+                                    </span>
+                                  ) : (
+                                    <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-bold">
+                                      🍽️ ทานที่ร้าน
+                                    </span>
+                                  )}
                                 </div>
                                 <h4 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
                                   {item.Emoji} {item.ProductName}
@@ -2219,16 +2787,29 @@
                               </div>
                             )}
 
-                            {/* +/- Stepper */}
-                            <div className="flex items-center justify-between pt-1">
-                              <button
-                                type="button"
-                                onClick={() => removeCartRow(item.cartKey)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-bold text-red-700 hover:bg-red-50"
-                              >
-                                <Icon name="trash" className="w-4 h-4" />
-                                <span>ลบแถว</span>
-                              </button>
+                            {/* +/- Stepper + Takeaway Toggle */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleCartItemTakeaway(item.cartKey)}
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition-all ${
+                                    item.isTakeaway
+                                      ? "bg-sky-600 text-white border-sky-700 shadow-xs"
+                                      : "bg-white text-slate-800 border-slate-300 hover:border-sky-500"
+                                  }`}
+                                >
+                                  <span>{item.isTakeaway ? "☑ กลับบ้าน" : "☐ กลับบ้าน"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => removeCartRow(item.cartKey)}
+                                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-red-700 hover:bg-red-50"
+                                >
+                                  <Icon name="trash" className="w-4 h-4" />
+                                  <span>ลบ</span>
+                                </button>
+                              </div>
 
                               <div className="flex items-center gap-2">
                                 <button
@@ -2284,6 +2865,21 @@
                         <span>คะแนนที่จะได้รับ (FLOOR(ยอดสุทธิ / 25))</span>
                         <span>+{pointsEarned} คะแนน</span>
                       </div>
+                      {cart.some((i) => i.isTakeaway) && (
+                        <div className="flex justify-between text-xs font-extrabold text-sky-900 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-300">
+                          <span>รวมในบิลเดียว:</span>
+                          <span>
+                            🍽️ ทานที่ร้าน{" "}
+                            {cart
+                              .filter((i) => !i.isTakeaway)
+                              .reduce((s, i) => s + i.Quantity, 0)}{" "}
+                            • 🥡 กลับบ้าน{" "}
+                            {cart
+                              .filter((i) => i.isTakeaway)
+                              .reduce((s, i) => s + i.Quantity, 0)}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Payment Method */}
@@ -2326,11 +2922,319 @@
                         onClick={handleCheckout}
                         className="col-span-8 py-3 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold text-lg sm:text-xl shadow-md transition-all active:scale-[0.99]"
                       >
-                        ยืนยันชำระเงิน • {totalAmount.toLocaleString("th-TH")} ฿
+                        {targetOpenOrderId
+                          ? `เพิ่มเข้าบิลเดิม • +${totalAmount.toLocaleString("th-TH")} ฿`
+                          : `ยืนยันชำระเงิน • ${totalAmount.toLocaleString("th-TH")} ฿`}
                       </button>
                     </div>
                   </div>
                 </aside>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* PAGE 2: ORDER TRACKING & SERVING CHECKLIST (Features 2 & 3)     */}
+            {/* =============================================================== */}
+            {activePage === "serving" && (
+              <div className="space-y-5">
+                {/* Top Header & Filter Strip */}
+                <div className="bg-white rounded-2xl border-2 border-red-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                      <Icon name="checkSquare" className="w-7 h-7 text-red-700" />
+                      <span>ติดตามออเดอร์ &amp; เช็กสถานะการเสิร์ฟรายเมนู</span>
+                    </h2>
+                    <p className="text-sm sm:text-base text-slate-600 font-semibold mt-0.5">
+                      ติ๊กช่องเช็กเสิร์ฟเมื่ออาหารออกโต๊ะแล้ว หรือเลือก "ลดจำนวน / ยกเลิกรายการ" เฉพาะบางจานโดยไม่กระทบทั้งบิล
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setServingFilter("active")}
+                      className={`px-4 py-2.5 rounded-xl border-2 font-extrabold text-base transition-all ${
+                        servingFilter === "active"
+                          ? "bg-red-700 text-white border-red-700 shadow-sm"
+                          : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      กำลังให้บริการ / รอเสิร์ฟ ({unservedOrdersBadgeCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setServingFilter("all_today")}
+                      className={`px-4 py-2.5 rounded-xl border-2 font-extrabold text-base transition-all ${
+                        servingFilter === "all_today"
+                          ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                          : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      บิลวันนี้ทั้งหมด
+                    </button>
+                  </div>
+                </div>
+
+                {/* Active Order Cards Grid */}
+                {activeServingOrders.length === 0 ? (
+                  <div className="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center">
+                    <p className="text-xl font-extrabold text-slate-700">
+                      ไม่มีออเดอร์ที่รอเสิร์ฟในขณะนี้
+                    </p>
+                    <p className="text-base text-slate-500 mt-1">
+                      สามารถรับออเดอร์ใหม่จากหน้า "ขายหน้าร้าน (POS)" หรือสลับดู "บิลวันนี้ทั้งหมด"
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                    {activeServingOrders.map((ord) => {
+                      const activeItems = ord.OrderItems.filter((it) => it.Quantity > 0);
+                      const servedCount = activeItems.filter((it) => it.isServed).length;
+                      const totalActiveCount = activeItems.length;
+                      const allDone =
+                        totalActiveCount > 0 && servedCount === totalActiveCount;
+                      const progressPct =
+                        totalActiveCount > 0
+                          ? Math.round((servedCount / totalActiveCount) * 100)
+                          : 0;
+
+                      return (
+                        <article
+                          key={ord.OrderId}
+                          className={`bg-white rounded-2xl border-2 shadow-md overflow-hidden flex flex-col justify-between ${
+                            allDone ? "border-emerald-500" : "border-red-300"
+                          }`}
+                        >
+                          {/* Card Header */}
+                          <div
+                            className={`px-5 py-4 border-b-2 flex flex-wrap items-center justify-between gap-3 ${
+                              allDone
+                                ? "bg-emerald-50 border-emerald-200"
+                                : "bg-red-50/70 border-red-200"
+                            }`}
+                          >
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono font-extrabold text-lg text-slate-900">
+                                  {ord.OrderId}
+                                </span>
+                                <span className="px-3 py-0.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-extrabold">
+                                  {ord.ZoneOrTable}
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-300 text-slate-800 text-xs font-extrabold">
+                                  {ord.MemberName} ({ord.MemberTier})
+                                </span>
+                              </div>
+                              <div className="text-sm font-bold text-slate-600 mt-1">
+                                เวลาสั่ง: {ord.OrderDate} น. • ชำระโดย: {ord.PaymentMethod}
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleAddToExistingBillFromTracking(ord)}
+                                className="px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border-2 border-red-400 text-xs sm:text-sm font-extrabold"
+                              >
+                                + เพิ่มเมนูเข้าบิลนี้
+                              </button>
+                              <span
+                                className={`px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-extrabold border ${
+                                  allDone
+                                    ? "bg-emerald-600 text-white border-emerald-700"
+                                    : "bg-red-700 text-white border-red-800"
+                                }`}
+                              >
+                                เสิร์ฟแล้ว {servedCount}/{totalActiveCount} รายการ
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Progress Bar + Mark All Button */}
+                          <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex-1 min-w-[180px] space-y-1">
+                              <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full transition-all duration-300 ${
+                                    allDone ? "bg-emerald-600" : "bg-red-600"
+                                  }`}
+                                  style={{ width: `${progressPct}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            {!allDone && totalActiveCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkAllServed(ord.OrderId)}
+                                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm sm:text-base flex items-center gap-1.5 shadow-xs"
+                              >
+                                <Icon name="check" className="w-5 h-5" />
+                                <span>เสิร์ฟครบทุกรายการ</span>
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Per-Item Serving Checklist & Item Void/Reduce */}
+                          <div className="p-4 space-y-2.5 flex-1">
+                            {ord.OrderItems.map((item, idx) => {
+                              const isFullyVoided = item.Quantity === 0;
+                              const isPartiallyReduced =
+                                !isFullyVoided && (item.VoidedQty || 0) > 0;
+
+                              return (
+                                <div
+                                  key={`${ord.OrderId}-${item.ProductId}-${idx}`}
+                                  className={`p-3.5 rounded-xl border-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-all ${
+                                    isFullyVoided
+                                      ? "bg-slate-100 border-slate-300 opacity-80"
+                                      : item.isServed
+                                      ? "bg-emerald-50/70 border-emerald-400"
+                                      : "bg-white border-slate-300"
+                                  }`}
+                                >
+                                  {/* Left: Large Serving Checkbox + Item Info */}
+                                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                                    {!isFullyVoided ? (
+                                      <button
+                                        type="button"
+                                        aria-label={`เช็กเสิร์ฟ ${item.ProductName}`}
+                                        onClick={() =>
+                                          handleToggleItemServed(ord.OrderId, idx)
+                                        }
+                                        className={`w-12 h-12 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all active:scale-95 ${
+                                          item.isServed
+                                            ? "bg-emerald-600 border-emerald-700 text-white shadow-sm"
+                                            : "bg-white border-slate-400 hover:border-emerald-600 text-transparent"
+                                        }`}
+                                      >
+                                        <Icon name="check" className="w-7 h-7" />
+                                      </button>
+                                    ) : (
+                                      <div className="w-12 h-12 rounded-xl bg-slate-300 border-2 border-slate-400 flex items-center justify-center shrink-0 text-slate-600">
+                                        <Icon name="x" className="w-6 h-6" />
+                                      </div>
+                                    )}
+
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span
+                                          className={`text-base sm:text-lg font-extrabold ${
+                                            isFullyVoided
+                                              ? "text-slate-500 line-through"
+                                              : item.isServed
+                                              ? "text-emerald-950 line-through"
+                                              : "text-slate-900"
+                                          }`}
+                                        >
+                                          {item.Quantity > 0 ? `${item.Quantity}x ` : ""}
+                                          {item.ProductName}
+                                        </span>
+
+                                        {isFullyVoided ? (
+                                          <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 border border-red-300 text-xs font-extrabold">
+                                            ยกเลิกรายการ (-{item.VoidedQty})
+                                          </span>
+                                        ) : item.isServed ? (
+                                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
+                                            ✓ เสิร์ฟแล้ว
+                                          </span>
+                                        ) : (
+                                          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold">
+                                            รอเสิร์ฟ
+                                          </span>
+                                        )}
+
+                                        {isPartiallyReduced && (
+                                          <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-950 border border-orange-300 text-xs font-extrabold">
+                                            ลดจำนวน (-{item.VoidedQty})
+                                          </span>
+                                        )}
+
+                                        {!isFullyVoided && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleToggleOrderItemTakeaway(ord.OrderId, idx)
+                                            }
+                                            className={`px-2.5 py-0.5 rounded-full border text-xs font-extrabold transition-all ${
+                                              item.isTakeaway
+                                                ? "bg-sky-600 text-white border-sky-700"
+                                                : "bg-slate-100 text-slate-700 border-slate-300 hover:border-sky-500"
+                                            }`}
+                                          >
+                                            {item.isTakeaway ? "🥡 กลับบ้าน" : "🍽️ ทานที่ร้าน"}
+                                          </button>
+                                        )}
+                                      </div>
+
+                                      {item.Note && (
+                                        <p className="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+                                          หมายเหตุ: {item.Note}
+                                        </p>
+                                      )}
+
+                                      {item.ItemVoidReason && (
+                                        <p className="text-xs sm:text-sm font-extrabold text-red-700 mt-1">
+                                          บันทึกเหตุผล: {item.ItemVoidReason}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {/* Right: Price & Per-Item Void/Reduce Button */}
+                                  <div className="flex items-center gap-2.5 shrink-0 ml-auto">
+                                    <span className="text-base font-extrabold text-slate-900">
+                                      {(item.UnitPrice * item.Quantity).toLocaleString("th-TH")} ฿
+                                    </span>
+
+                                    {!isFullyVoided && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleOpenItemAdjust(ord.OrderId, idx, item)
+                                        }
+                                        className="px-3 py-2 rounded-xl border-2 border-amber-500 bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold text-xs sm:text-sm whitespace-nowrap"
+                                      >
+                                        ลดจำนวน / ยกเลิกรายการ
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Card Footer: Live Recalculated Totals + Separate Full-Bill Void */}
+                          <div className="px-5 py-3.5 bg-slate-50 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div className="text-sm sm:text-base font-bold text-slate-700 flex flex-wrap gap-x-4 gap-y-1">
+                              <span>รวม: {formatTHB(ord.Subtotal)}</span>
+                              {ord.DiscountAmount > 0 && (
+                                <span className="text-orange-700">
+                                  ส่วนลด: -{formatTHB(ord.DiscountAmount)}
+                                </span>
+                              )}
+                              <span className="text-red-700 font-extrabold">
+                                สุทธิ: {formatTHB(ord.TotalAmount)}
+                              </span>
+                              <span className="text-slate-600">
+                                (+{ord.PointsEarned} แต้ม)
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => handleVoidWholeBillFromTracking(ord.OrderId)}
+                              className="px-3.5 py-2 rounded-xl border-2 border-slate-400 bg-white hover:bg-red-50 hover:border-red-400 text-red-700 font-extrabold text-xs sm:text-sm"
+                            >
+                              ยกเลิกทั้งบิล
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -2371,6 +3275,56 @@
                     <div className="text-3xl font-extrabold text-red-700 mt-1">
                       {products.filter((p) => p.StockQty === 0).length} รายการ
                     </div>
+                  </div>
+                </div>
+
+                {/* FEATURE 1: DRIVER RESTOCK PURCHASING SUMMARY BAR */}
+                <div className="bg-white rounded-2xl border-2 border-red-400 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-red-700 text-white flex items-center justify-center shrink-0">
+                      <Icon name="truck" className="w-7 h-7" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                        ใบสรุปรายการสั่งซื้อ / เติมของสำหรับคนขับรถ
+                      </h2>
+                      <p className="text-sm sm:text-base text-slate-600 font-semibold">
+                        ดึงรายการใกล้หมดอัตโนมัติ{" "}
+                        <strong className="text-red-700">
+                          ({driverSummaryItems.length} รายการในใบสรุปปัจจุบัน)
+                        </strong>{" "}
+                        ปรับจำนวน เพิ่มรายการอื่น คัดลอกส่งแชต หรือพิมพ์ใบสรุปได้ทันที
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleSyncLowStockToDriver}
+                      className="px-4 py-3 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-extrabold text-sm sm:text-base"
+                    >
+                      ดึงรายการใกล้หมดล่าสุด
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyDriverSummary}
+                      className="px-4 py-3 rounded-xl border-2 border-red-400 bg-red-50 hover:bg-red-100 text-red-900 font-extrabold text-sm sm:text-base flex items-center gap-2"
+                    >
+                      <Icon name="copy" className="w-5 h-5" />
+                      <span>คัดลอกใบสรุปส่งคนขับรถ</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDriverModalView("edit");
+                        setShowDriverModal(true);
+                      }}
+                      className="px-5 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-extrabold text-sm sm:text-base flex items-center gap-2 shadow-sm"
+                    >
+                      <Icon name="clipboard" className="w-5 h-5" />
+                      <span>เปิดใบสรุป / พิมพ์ ({driverSummaryItems.length})</span>
+                    </button>
                   </div>
                 </div>
 
@@ -3051,15 +4005,22 @@
                                 )}
                               </td>
                               <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                                {isVoid ? (
-                                  <span className="px-3 py-1 rounded-full bg-red-100 text-red-900 border border-red-300 text-sm font-extrabold">
-                                    ยกเลิกบิล
-                                  </span>
-                                ) : (
-                                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-sm font-extrabold">
-                                    ชำระเงินแล้ว
-                                  </span>
-                                )}
+                                <div className="flex flex-col items-center gap-1">
+                                  {isVoid ? (
+                                    <span className="px-3 py-1 rounded-full bg-red-100 text-red-900 border border-red-300 text-sm font-extrabold">
+                                      ยกเลิกบิล
+                                    </span>
+                                  ) : (
+                                    <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-sm font-extrabold">
+                                      ชำระเงินแล้ว
+                                    </span>
+                                  )}
+                                  {(ord.ItemAdjustments || []).length > 0 && (
+                                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold">
+                                      มีแก้ไข/ยกเลิกรายการ ({ord.ItemAdjustments.length})
+                                    </span>
+                                  )}
+                                </div>
                               </td>
                               <td className="py-3.5 px-4 text-right whitespace-nowrap">
                                 <button
@@ -3243,6 +4204,35 @@
                       className="w-full px-4 py-3 rounded-xl border-2 border-slate-300 bg-slate-50 text-base font-semibold text-slate-900"
                     />
                   </div>
+
+                  {/* Feature 4: Per-Item Takeaway Toggle inside Customization Modal */}
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setCustomIsTakeaway((v) => !v)}
+                      className={`w-full py-3.5 px-4 rounded-2xl border-2 font-extrabold text-base flex items-center justify-between transition-all ${
+                        customIsTakeaway
+                          ? "bg-sky-600 text-white border-sky-700 shadow-sm"
+                          : "bg-sky-50 text-sky-950 border-sky-300 hover:bg-sky-100"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className={`w-6 h-6 rounded-md border-2 flex items-center justify-center ${
+                            customIsTakeaway
+                              ? "bg-white border-white text-sky-700"
+                              : "bg-white border-sky-500 text-transparent"
+                          }`}
+                        >
+                          <Icon name="check" className="w-4 h-4" />
+                        </span>
+                        <span>🥡 สั่งรายการนี้แบบ "กลับบ้าน" (รวมในบิลเดียว ไม่ต้องเปิดบิลใหม่)</span>
+                      </span>
+                      <span className="text-sm">
+                        {customIsTakeaway ? "เลือกกลับบ้านแล้ว" : "ทานที่ร้าน"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="px-6 py-4 bg-slate-50 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-4">
@@ -3394,7 +4384,11 @@
                 <div className="px-6 py-4 bg-red-700 text-white flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <Icon name="check" className="w-7 h-7" />
-                    <h3 className="text-xl font-extrabold">ชำระเงินสำเร็จ • ใบเสร็จรับเงิน</h3>
+                    <h3 className="text-xl font-extrabold">
+                      {receiptOrder.IsCombinedAppended
+                        ? `เพิ่มเข้าบิลเดิมสำเร็จ (+${receiptOrder.AddedItemsCount} รายการ)`
+                        : "ชำระเงินสำเร็จ • ใบเสร็จรับเงิน"}
+                    </h3>
                   </div>
                   <button
                     type="button"
@@ -3425,6 +4419,10 @@
                       <span>ประเภท/โซน:</span>
                       <span className="text-right text-slate-900">
                         {receiptOrder.OrderType} ({receiptOrder.ZoneOrTable})
+                        {receiptOrder.OrderItems.some((i) => i.isTakeaway) &&
+                        receiptOrder.OrderItems.some((i) => !i.isTakeaway)
+                          ? " • บิลรวมกลับบ้าน"
+                          : ""}
                       </span>
                       <span>สมาชิก:</span>
                       <span className="text-right text-slate-900">
@@ -3440,8 +4438,15 @@
                       {receiptOrder.OrderItems.map((it, idx) => (
                         <div key={idx} className="flex justify-between gap-2 text-base">
                           <div>
-                            <div className="font-extrabold text-slate-900">
-                              {it.Quantity}x {it.ProductName}
+                            <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-slate-900">
+                              <span>
+                                {it.Quantity}x {it.ProductName}
+                              </span>
+                              {it.isTakeaway && (
+                                <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 text-xs font-extrabold">
+                                  🥡 กลับบ้าน
+                                </span>
+                              )}
                             </div>
                             {it.Note && (
                               <div className="text-xs font-bold text-slate-600">({it.Note})</div>
@@ -3666,21 +4671,60 @@
 
                   <div className="space-y-2 border-t border-b border-slate-200 py-3">
                     {viewingHistoryOrder.OrderItems.map((it, idx) => (
-                      <div key={idx} className="flex justify-between text-base">
+                      <div key={idx} className="flex justify-between gap-2 text-base">
                         <div>
-                          <div className="font-extrabold text-slate-900">
-                            {it.Quantity}x {it.ProductName}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`font-extrabold ${
+                                it.Quantity === 0
+                                  ? "text-slate-400 line-through"
+                                  : "text-slate-900"
+                              }`}
+                            >
+                              {it.Quantity}x {it.ProductName}
+                            </span>
+                            {it.Quantity === 0 && (
+                              <span className="px-2 py-0.5 rounded bg-red-100 text-red-900 text-xs font-extrabold">
+                                ยกเลิกรายการ
+                              </span>
+                            )}
+                            {it.Quantity > 0 && (it.VoidedQty || 0) > 0 && (
+                              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 text-xs font-extrabold">
+                                ลดจำนวน (-{it.VoidedQty})
+                              </span>
+                            )}
+                            {it.isTakeaway && (
+                              <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 text-xs font-extrabold">
+                                🥡 กลับบ้าน
+                              </span>
+                            )}
                           </div>
                           {it.Note && (
                             <div className="text-xs font-bold text-slate-600">• {it.Note}</div>
                           )}
+                          {it.ItemVoidReason && (
+                            <div className="text-xs font-extrabold text-red-700">
+                              เหตุผลแก้ไข: {it.ItemVoidReason}
+                            </div>
+                          )}
                         </div>
-                        <span className="font-extrabold text-slate-900">
+                        <span className="font-extrabold text-slate-900 shrink-0">
                           {(it.Quantity * it.UnitPrice).toLocaleString("th-TH")} ฿
                         </span>
                       </div>
                     ))}
                   </div>
+
+                  {(viewingHistoryOrder.ItemAdjustments || []).length > 0 && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950 space-y-1">
+                      <div className="font-extrabold">ประวัติการลด/ยกเลิกเฉพาะรายการ:</div>
+                      {viewingHistoryOrder.ItemAdjustments.map((adj, i) => (
+                        <div key={i}>
+                          • {adj.ProductName} ({adj.ActionLabel}) — {adj.Reason} ({adj.Time})
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="space-y-1 text-base">
                     <div className="flex justify-between font-bold text-slate-600">
@@ -3710,6 +4754,482 @@
               </div>
             </div>
           )}
+
+          {/* ================================================================= */}
+          {/* MODAL 6: DRIVER RESTOCK PURCHASING SUMMARY MODAL (Feature 1)      */}
+          {/* ================================================================= */}
+          {showDriverModal && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4"
+            >
+              <div className="bg-white rounded-3xl border-2 border-red-500 shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+                <div className="px-6 py-4 bg-red-700 text-white flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Icon name="truck" className="w-7 h-7" />
+                    <div>
+                      <h3 className="text-xl font-extrabold">
+                        ใบสรุปรายการสั่งซื้อ / เติมของสำหรับคนขับรถ
+                      </h3>
+                      <p className="text-xs sm:text-sm text-red-100 font-semibold">
+                        ปรุงสด by วนิดาฟาร์ม • จัดการรายการสั่งซื้อและส่งต่อได้ทันที
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDriverModalView((v) => (v === "edit" ? "print" : "edit"))
+                      }
+                      className="px-3.5 py-2 rounded-xl bg-white text-red-800 font-extrabold text-sm"
+                    >
+                      {driverModalView === "edit"
+                        ? "ดูมุมมองสำหรับพิมพ์"
+                        : "กลับไปแก้ไขรายการ"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowDriverModal(false)}
+                      className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center"
+                    >
+                      <Icon name="x" className="w-6 h-6" />
+                    </button>
+                  </div>
+                </div>
+
+                {driverModalView === "edit" ? (
+                  <div className="p-5 overflow-y-auto space-y-4">
+                    {/* Add extra item manually */}
+                    <div className="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 space-y-2.5">
+                      <div className="text-sm sm:text-base font-extrabold text-slate-900">
+                        เพิ่มรายการอื่นเข้าใบสั่งซื้อเพิ่มเติม:
+                      </div>
+                      <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                        <select
+                          aria-label="เลือกรายการเพิ่มเติม"
+                          value={driverAddProductId}
+                          onChange={(e) => setDriverAddProductId(e.target.value)}
+                          className="flex-1 min-w-0 px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-base font-bold text-slate-900"
+                        >
+                          {products.map((p) => (
+                            <option key={p.ProductId} value={p.ProductId}>
+                              {p.ProductId} — {p.ProductName} (เหลือ {p.StockQty} {p.Unit})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          min="1"
+                          value={driverAddQty}
+                          onChange={(e) =>
+                            setDriverAddQty(Math.max(1, Number(e.target.value)))
+                          }
+                          className="w-24 px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-base font-extrabold text-center text-slate-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddExtraDriverItem}
+                          className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-base whitespace-nowrap"
+                        >
+                          + เพิ่มลงใบสรุป
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Items list */}
+                    {driverSummaryItems.length === 0 ? (
+                      <div className="py-10 text-center border-2 border-dashed border-slate-300 rounded-2xl">
+                        <p className="text-lg font-bold text-slate-600">
+                          ยังไม่มีรายการในใบสรุปสั่งซื้อ
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {driverSummaryItems.map((item) => (
+                          <div
+                            key={item.ProductId}
+                            className="p-3.5 rounded-xl border-2 border-slate-200 bg-white flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-100 border border-slate-300">
+                                  {item.ProductId}
+                                </span>
+                                {item.IsAutoLow && (
+                                  <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-orange-100 text-orange-950 border border-orange-300">
+                                    ดึงอัตโนมัติ (ใกล้หมด/หมด)
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+                                {item.ProductName}
+                              </div>
+                              <div className="text-sm font-semibold text-slate-600">
+                                คงเหลือในร้าน: {item.StockQty} {item.Unit} • เกณฑ์ขั้นต่ำ{" "}
+                                {item.MinStockThreshold} {item.Unit}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-sm font-bold text-slate-700">
+                                ต้องเติม:
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateDriverItemQty(
+                                    item.ProductId,
+                                    item.OrderQty - 1
+                                  )
+                                }
+                                className="w-10 h-10 rounded-xl border-2 border-slate-300 bg-white font-extrabold flex items-center justify-center"
+                              >
+                                <Icon name="minus" className="w-4 h-4" />
+                              </button>
+                              <input
+                                type="number"
+                                min="1"
+                                value={item.OrderQty}
+                                onChange={(e) =>
+                                  handleUpdateDriverItemQty(
+                                    item.ProductId,
+                                    Math.max(1, Number(e.target.value))
+                                  )
+                                }
+                                className="w-16 py-1.5 rounded-xl border-2 border-red-300 text-center text-lg font-extrabold text-red-700"
+                              />
+                              <span className="text-sm font-extrabold text-slate-800 min-w-[60px]">
+                                {item.Unit}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateDriverItemQty(
+                                    item.ProductId,
+                                    item.OrderQty + 1
+                                  )
+                                }
+                                className="w-10 h-10 rounded-xl bg-red-700 text-white font-extrabold flex items-center justify-center"
+                              >
+                                <Icon name="plus" className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`ลบ ${item.ProductName}`}
+                                onClick={() =>
+                                  handleUpdateDriverItemQty(item.ProductId, 0)
+                                }
+                                className="p-2 rounded-xl text-red-700 hover:bg-red-50"
+                              >
+                                <Icon name="trash" className="w-5 h-5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* Printable Summary Sheet View */
+                  <div className="p-6 overflow-y-auto bg-slate-50">
+                    <div className="bg-white border-2 border-slate-300 rounded-2xl p-6 space-y-4 shadow-xs">
+                      <div className="flex flex-wrap justify-between items-start border-b-2 border-slate-200 pb-4 gap-2">
+                        <div>
+                          <h4 className="text-2xl font-extrabold text-slate-900">
+                            ใบสรุปรายการสั่งซื้อ / เติมของ (สำหรับคนขับรถ)
+                          </h4>
+                          <p className="text-base font-bold text-red-700 mt-0.5">
+                            ร้าน ปรุงสด by วนิดาฟาร์ม
+                          </p>
+                        </div>
+                        <div className="text-right text-sm font-bold text-slate-600">
+                          <div>วันที่ออกใบสรุป: {TODAY_DATE}</div>
+                          <div>จำนวนรายการทั้งหมด: {driverSummaryItems.length} รายการ</div>
+                        </div>
+                      </div>
+
+                      <table className="w-full text-left border-collapse text-base">
+                        <thead>
+                          <tr className="border-b-2 border-slate-300 bg-slate-100">
+                            <th className="py-2.5 px-3 font-extrabold">ลำดับ</th>
+                            <th className="py-2.5 px-3 font-extrabold">รายการ (ต้องเติมอะไรบ้าง)</th>
+                            <th className="py-2.5 px-3 font-extrabold text-center">คงเหลือในร้าน</th>
+                            <th className="py-2.5 px-3 font-extrabold text-right">จำนวนที่ต้องเติม</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {driverSummaryItems.map((it, idx) => (
+                            <tr key={it.ProductId}>
+                              <td className="py-2.5 px-3 font-bold">{idx + 1}</td>
+                              <td className="py-2.5 px-3 font-extrabold text-slate-900">
+                                {it.ProductName}{" "}
+                                <span className="text-xs font-mono text-slate-500">
+                                  ({it.ProductId})
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-center font-semibold text-slate-600">
+                                {it.StockQty} {it.Unit}
+                              </td>
+                              <td className="py-2.5 px-3 text-right font-extrabold text-red-700">
+                                {it.OrderQty} {it.Unit}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+
+                      <div className="pt-4 border-t border-dashed border-slate-300 text-sm font-bold text-slate-600 flex justify-between">
+                        <span>ผู้จัดทำใบสรุป: ผู้จัดการ / ฝ่ายคลัง</span>
+                        <span>ลงชื่อคนขับรถผู้รับใบงาน: ______________________</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCopyDriverSummary}
+                    className="flex-1 py-3.5 px-4 rounded-xl border-2 border-red-400 bg-red-50 hover:bg-red-100 text-red-900 font-extrabold text-base flex items-center justify-center gap-2"
+                  >
+                    <Icon name="copy" className="w-5 h-5" />
+                    <span>คัดลอกใบสรุปส่งคนขับรถ</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDriverModalView("print");
+                      showToast("เปิดมุมมองใบสรุปพร้อมพิมพ์แล้ว", "success");
+                    }}
+                    className="flex-1 py-3.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-md"
+                  >
+                    <Icon name="printer" className="w-5 h-5" />
+                    <span>พิมพ์ / ดูใบสรุปรายการ</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================================================================= */}
+          {/* MODAL 7: ITEM-LEVEL VOID / REDUCE QUANTITY MODAL (Feature 3)      */}
+          {/* ================================================================= */}
+          {itemAdjustTarget && (() => {
+            const targetOrder = orders.find(
+              (o) => o.OrderId === itemAdjustTarget.orderId
+            );
+            const targetItem = targetOrder?.OrderItems?.[itemAdjustTarget.itemIdx];
+            if (!targetOrder || !targetItem) return null;
+
+            const removeQty =
+              itemAdjustMode === "void"
+                ? targetItem.Quantity
+                : Math.min(targetItem.Quantity, Math.max(1, Number(itemReduceCount) || 1));
+            const previewSubtotal =
+              targetOrder.Subtotal - removeQty * targetItem.UnitPrice;
+            const memberRate =
+              targetOrder.MemberTier === "Gold"
+                ? 0.1
+                : targetOrder.MemberTier === "Silver"
+                ? 0.05
+                : 0;
+            const previewDiscount = Math.round(previewSubtotal * memberRate);
+            const previewTotal = Math.max(0, previewSubtotal - previewDiscount);
+
+            return (
+              <div
+                role="dialog"
+                aria-modal="true"
+                className="fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4"
+              >
+                <div className="bg-white rounded-3xl border-2 border-amber-500 shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden">
+                  <div className="px-6 py-4 bg-amber-600 text-white flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-bold opacity-90">
+                        จัดการเฉพาะรายการในบิล {targetOrder.OrderId}
+                      </div>
+                      <h3 className="text-xl font-extrabold">
+                        ลดจำนวน / ยกเลิกรายการเฉพาะจาน
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setItemAdjustTarget(null)}
+                      className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center"
+                    >
+                      <Icon name="x" className="w-6 h-6" />
+                    </button>
+                  </div>
+
+                  <div className="p-6 space-y-4 overflow-y-auto">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-lg font-extrabold text-slate-900">
+                        {targetItem.ProductName}
+                      </div>
+                      <div className="text-sm font-bold text-slate-600 mt-0.5">
+                        จำนวนปัจจุบันในบิล: {targetItem.Quantity} • ราคา{" "}
+                        {targetItem.UnitPrice} ฿ / หน่วย
+                      </div>
+                    </div>
+
+                    {/* Action Choice: Reduce vs Void Item */}
+                    {targetItem.Quantity > 1 && (
+                      <div className="space-y-2">
+                        <label className="text-base font-extrabold text-slate-900 block">
+                          1. เลือกรูปแบบการแก้ไข:
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setItemAdjustMode("reduce")}
+                            className={`py-3 px-3 rounded-xl border-2 font-extrabold text-sm sm:text-base ${
+                              itemAdjustMode === "reduce"
+                                ? "bg-amber-600 text-white border-amber-600"
+                                : "bg-white text-slate-800 border-slate-300"
+                            }`}
+                          >
+                            ลดจำนวนบางส่วน
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setItemAdjustMode("void")}
+                            className={`py-3 px-3 rounded-xl border-2 font-extrabold text-sm sm:text-base ${
+                              itemAdjustMode === "void"
+                                ? "bg-red-700 text-white border-red-700"
+                                : "bg-white text-slate-800 border-slate-300"
+                            }`}
+                          >
+                            ยกเลิกทั้งรายการนี้
+                          </button>
+                        </div>
+
+                        {itemAdjustMode === "reduce" && (
+                          <div className="flex items-center justify-between bg-amber-50 border border-amber-300 rounded-xl p-3 mt-2">
+                            <span className="font-extrabold text-amber-950">
+                              จำนวนที่ต้องการลดออก:
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setItemReduceCount((c) => Math.max(1, c - 1))
+                                }
+                                className="w-10 h-10 rounded-xl border-2 border-amber-400 bg-white font-extrabold flex items-center justify-center"
+                              >
+                                <Icon name="minus" className="w-4 h-4" />
+                              </button>
+                              <span className="w-8 text-center text-xl font-extrabold">
+                                {itemReduceCount}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setItemReduceCount((c) =>
+                                    Math.min(targetItem.Quantity - 1, c + 1)
+                                  )
+                                }
+                                className="w-10 h-10 rounded-xl bg-amber-600 text-white font-extrabold flex items-center justify-center"
+                              >
+                                <Icon name="plus" className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Mandatory Reason */}
+                    <div className="space-y-2">
+                      <label className="text-base font-extrabold text-slate-900 block">
+                        {targetItem.Quantity > 1 ? "2. " : ""}
+                        ระบุเหตุผล (บังคับเพื่อบันทึกตรวจสอบ):
+                      </label>
+                      <div className="space-y-1.5">
+                        {ITEM_VOID_REASONS.map((r) => {
+                          const active = itemAdjustReason === r;
+                          return (
+                            <button
+                              key={r}
+                              type="button"
+                              onClick={() => setItemAdjustReason(r)}
+                              className={`w-full text-left px-3.5 py-2.5 rounded-xl border-2 font-bold text-sm sm:text-base flex items-center gap-2.5 ${
+                                active
+                                  ? "bg-amber-50 border-amber-600 text-amber-950"
+                                  : "bg-white border-slate-300 text-slate-800 hover:bg-slate-50"
+                              }`}
+                            >
+                              <span
+                                className={`w-4 h-4 rounded-full border-2 shrink-0 ${
+                                  active
+                                    ? "bg-amber-600 border-amber-600"
+                                    : "border-slate-400"
+                                }`}
+                              />
+                              <span>{r}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {itemAdjustReason === "อื่นๆ (ระบุเหตุผล)" && (
+                        <textarea
+                          rows={2}
+                          value={itemAdjustOtherText}
+                          onChange={(e) => setItemAdjustOtherText(e.target.value)}
+                          placeholder="โปรดระบุเหตุผลเพิ่มเติม..."
+                          className="w-full p-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-base font-semibold"
+                        />
+                      )}
+                    </div>
+
+                    {/* Recalculated Preview */}
+                    <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-bold text-slate-800 space-y-1">
+                      <div className="font-extrabold text-red-900">
+                        ยอดบิลใหม่หลังคำนวณ (ไม่กระทบรายการอื่น):
+                      </div>
+                      <div className="flex justify-between">
+                        <span>ยอดรวมใหม่ (Subtotal):</span>
+                        <span>{formatTHB(previewSubtotal)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>ส่วนลดสมาชิก ({targetOrder.MemberTier}):</span>
+                        <span>-{formatTHB(previewDiscount)}</span>
+                      </div>
+                      <div className="flex justify-between text-base font-extrabold text-red-700 pt-1 border-t border-red-200">
+                        <span>ยอดสุทธิใหม่ (Total):</span>
+                        <span>{formatTHB(previewTotal)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setItemAdjustTarget(null)}
+                      className="flex-1 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-extrabold text-base"
+                    >
+                      ปิด
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        !itemAdjustReason ||
+                        (itemAdjustReason === "อื่นๆ (ระบุเหตุผล)" &&
+                          !itemAdjustOtherText.trim())
+                      }
+                      onClick={handleConfirmItemAdjust}
+                      className="flex-1 py-3.5 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold text-base"
+                    >
+                      ยืนยันแก้ไขรายการ
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       );
     }
